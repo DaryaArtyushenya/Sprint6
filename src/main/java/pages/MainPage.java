@@ -5,7 +5,9 @@ import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 public class MainPage {
     private WebDriver driver;
@@ -16,8 +18,6 @@ public class MainPage {
     private By faqBlock = By.className("Home_FAQ__3uVm4");
     //аккордеоны кнопки
     private By accordionButton = By.className("accordion__button");
-    //список значений, который открываются после нажатия на аккордеон
-    private By accordionPanel = By.className("accordion__panel");
     //верхняя кнопка оформления заказа
     private By orderButton = By.className("Button_Button__ra12g");
     //нижняя кнопка оформления заказа
@@ -143,16 +143,17 @@ public class MainPage {
         driver.findElement(nameField).sendKeys(name);
         driver.findElement(surNameField).sendKeys(surName);
         driver.findElement(addressField).sendKeys(address);
-        driver.findElement(metroField).click();
-        driver.findElement(metroField).clear();
-        driver.findElement(metroField).sendKeys(metroStation);
-        By stationOption = By.xpath("//ul[@class='select-search__options']//li//div[contains(text(),'" + metroStation + "')]");
-        WebElement option = wait.until(ExpectedConditions.elementToBeClickable(stationOption));
-        option.click();
+        selectMetroStation(metroStation);
         driver.findElement(phoneField).sendKeys(phone);
     }
 public void selectMetroStation(String metroStation){
-        driver.findElement(metroField).click();
+
+    driver.findElement(metroField).click();
+    driver.findElement(metroField).clear();
+    driver.findElement(metroField).sendKeys(metroStation);
+    By stationOption = By.xpath("//ul[@class='select-search__options']//li//div[contains(text(),'" + metroStation + "')]");
+    WebElement option = wait.until(ExpectedConditions.elementToBeClickable(stationOption));
+    option.click();
 }
     public void clickNextButton(){
         driver.findElement(nextButton).click();
@@ -211,9 +212,19 @@ public void selectMetroStation(String metroStation){
         driver.findElement(logoYandex).click();
     }
 
-    public void waitYandexUrlToBe(){
-        wait.until(ExpectedConditions.urlContains("https://dzen.ru/"));
+    public void waitYandexUrlToBe() {
+      wait.until(driver -> driver.getWindowHandles().size() > 1);
+        Set<String> handles = driver.getWindowHandles();
+        for (String handle : handles) {
+            driver.switchTo().window(handle);
+            if (driver.getCurrentUrl().contains("dzen")) {
+                return;
+            }
+        }
+
     }
+
+
 
     public void checkOrderStatus(){
         driver.findElement(checkOrderStatusButton).click();
